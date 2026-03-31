@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Form Inspeksi Mobile Crane - HSE-HFNC</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+
+        body {
+            background: #cbd5e1;
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .inspection-container {
+            width: 800px; 
+            margin: 0 auto;
+            background: white;
+            padding: 25px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.2);
+            position: relative;
+        }
+
+        .form-header {
+            background: #1e3a5f !important;
+            padding: 15px;
+            color: white;
+            text-align: center;
+            border-bottom: 4px solid #f4b942;
+        }
+
+        .title-main h1 {
+            font-size: 1.3rem;
+            margin: 0;
+        }
+
+        .title-main span {
+            font-size: 0.85rem;
+            font-weight: normal;
+            display: block;
+            margin-top: 5px;
+        }
+
+        .sub-dept {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            font-size: 0.7rem;
+            margin-top: 10px;
+            background: rgba(255,255,255,0.1);
+            padding: 5px;
+        }
+
+        .info-display-grid {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 10px;
+            font-size: 0.8rem;
+            border-top: 1px solid rgba(255,255,255,0.3);
+            padding-top: 8px;
+            gap: 15px;
+        }
+        
+        .info-item {
+            flex: 1;
+            text-align: center;
+            background: rgba(0,0,0,0.2);
+            padding: 4px 8px;
+            border-radius: 4px;
+        }
+        
+        .info-item span:first-child {
+            font-weight: bold;
+            margin-right: 5px;
+        }
+        
+        .info-item span:last-child {
+            font-weight: normal;
+            word-break: break-word;
+        }
+
+        .form-body {
+            padding: 15px 0;
+        }
+
+        .input-area {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+            background: #f8fafc;
+            padding: 10px;
+            border: 1px solid #e2e8f0;
+            flex-wrap: wrap;
+        }
+
+        .input-area div { 
+            flex: 1; 
+            min-width: 140px;
+        }
+        .input-area label { 
+            display: block; 
+            font-size: 0.7rem; 
+            font-weight: bold; 
+            margin-bottom: 2px;
+        }
+        input[type="text"], input[type="date"] {
+            width: 100%;
+            padding: 5px;
+            font-size: 0.8rem;
+            border: 1px solid #cbd5e1;
+            border-radius: 3px;
+        }
+
+        .inspection-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.68rem;
+        }
+
+        .inspection-table th, .inspection-table td {
+            border: 1px solid #000;
+            padding: 5px 4px;
+            vertical-align: top;
+        }
+
+        .inspection-table th {
+            background: #f1f5f9 !important;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .criteria-cell { 
+            width: 46%; 
+            font-size: 0.68rem;
+        }
+        .radio-cell { 
+            width: 8%; 
+            text-align: center; 
+            vertical-align: middle;
+        }
+        
+        .radio-cell input {
+            transform: scale(0.9);
+            margin: 0;
+        }
+
+        /* Kolom Catatan Temuan di tabel */
+        .catatan-inline {
+            width: 22%;
+            font-size: 0.62rem;
+        }
+
+        .inspection-summary {
+            margin-top: 15px;
+            margin-bottom: 10px;
+            padding: 10px 12px;
+            background: #f1f5f9;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .summary-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        }
+        
+        .summary-label {
+            font-weight: normal;
+            color: #334155;
+        }
+        
+        .summary-value {
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+        
+        .summary-baik .summary-value { color: #15803d; }
+        .summary-rusak .summary-value { color: #b91c1c; }
+        .summary-na .summary-value { color: #92400e; }
+
+        /* ===== KOLOM CATATAN TEMUAN (BESAR) ===== */
+        .temuan-area {
+            margin-top: 15px;
+            margin-bottom: 15px;
+            border: 1px solid #000;
+        }
+
+        .temuan-header {
+            background: #1e3a5f !important;
+            color: white;
+            padding: 7px 10px;
+            font-size: 0.78rem;
+            font-weight: bold;
+            border-bottom: 2px solid #f4b942;
+        }
+
+        .temuan-body {
+            padding: 0;
+        }
+
+        .temuan-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.7rem;
+        }
+
+        .temuan-table th {
+            background: #f1f5f9 !important;
+            border: 1px solid #aaa;
+            padding: 5px 7px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .temuan-table td {
+            border: 1px solid #aaa;
+            padding: 5px 7px;
+            vertical-align: top;
+        }
+
+        .temuan-input {
+            width: 100%;
+            border: none;
+            background: transparent;
+            font-size: 0.7rem;
+            resize: none;
+            font-family: Arial, sans-serif;
+            min-height: 22px;
+            padding: 1px 2px;
+        }
+
+        .temuan-input:focus {
+            outline: none;
+            background: #fffbeb;
+        }
+
+        .temuan-empty-rows td {
+            height: 22px;
+        }
+
+        /* ===== SIGNATURE AREA ===== */
+        .signature-area {
+            margin-top: 15px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            text-align: center;
+        }
+
+        .sign-item {
+            border: 1px solid #e2e8f0;
+            padding: 10px;
+        }
+
+        .sign-item .label {
+            font-size: 0.75rem;
+            font-weight: bold;
+            margin-bottom: 40px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .sign-input {
+            width: 90%;
+            border: none;
+            border-bottom: 1px solid #000;
+            text-align: center;
+            font-size: 0.75rem;
+            background: transparent;
+        }
+
+        .form-actions {
+            margin-top: 20px;
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            padding-bottom: 40px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: 0.2s;
+        }
+        .btn-pdf { background: #b45309; }
+        .btn-print { background: #1e3a5f; }
+        .btn-reset { background: #64748b; }
+        .btn:hover { opacity: 0.9; transform: translateY(-1px); }
+
+        #loadingOverlay {
+            position: fixed;
+            top:0; left:0; width:100%; height:100%;
+            background: rgba(0,0,0,0.7);
+            color: white;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            font-size: 1.2rem;
+        }
+
+        @media print {
+            body { background: white; padding: 0; margin: 0; }
+            .form-actions, .input-area, #loadingOverlay { display: none !important; }
+            .inspection-container { 
+                width: 100% !important; 
+                box-shadow: none !important; 
+                margin: 0 !important;
+                padding: 10px !important;
+            }
+            input[type="text"], input[type="date"] { 
+                border: none !important; 
+                background: transparent;
+            }
+            .sign-input {
+                border-bottom: 1px solid #000 !important;
+            }
+            .inspection-summary {
+                background: #f1f5f9;
+                border: 1px solid #aaa;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            .temuan-area {
+                border: 1px solid #000;
+            }
+            .temuan-header {
+                background: #1e3a5f !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div id="loadingOverlay">⏳ Sedang memproses dokumen...</div>
+
+<div class="inspection-container" id="inspectionFormContainer">
+    <div class="form-header" style="position:relative;">
+        <div style="position:absolute; top:10px; left:12px;">
+            <img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/2wBDAQkJCQwLDBgNDRgyIRwhMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjL/wgARCAB0AZQDASIAAhEBAxEB/8QAGgABAAMBAQEAAAAAAAAAAAAAAAMFBgQCAf/EABgBAQEBAQEAAAAAAAAAAAAAAAACAwEE/9oADAMBAAIQAxAAAAK/AORzrZzi05sGM6OtWpbjPvoc6AAAAAAAAAAAAAAAAAAAAK3vIaT52+iOJpeuO49soDKT3fP1Zz0d5jQc6RHJTwe0Mp9Q+iQjJEMwDpz/ADvOl8+86InJUImQiZ8iJkImQiZ8iJnj2A6B8yOgqdY6bevrU2/mtkrOzlpvXO3nuk45vTs5PyrwReR9/J/ThpaS7qMdKPT5vSaTmO/isanQZvSUGWlVsshrq578e6/KqH5O9Xnu+2nuPN6GP2GRuY/vTcaRnfV/JNdOQ2OQ53597bSozs13NNSZPW5g7r+jvIoIsCm8dFPtn9ljl1w99/N0w57jj789aurseTSOWPo567rvUcnl3y00Unq81zwxxzzl0FBfzrnbKvsbi6pLumx0rNTl9RT3R3Od5yWSabTKt0WavI06crqssue4pZ7wsfdPLOl1lNXluV22lNPeNhJS9kaWNDf0vedFtWWcaBGgFVS6TNb5SywyaY2cHRwx256fPzD0e1X57z7ST+9o0v08+2V6OSb0+fR1lvT46VehzOlvmesanq0jUUfrhzqLVZDXu8NRJz1N/NFwZ3x99X61z1WU1eQz07b7O6ZyL7Iy085TV5DWLS5zXb2bf1SfJu6z99l6i4t6O8iwiwGX1HLU5v3HL6MbTn+zx224u2ny0rvDx6cfl/W6PHUMtMt70zSFNcorI6PrVzJNarmT+a0ZHUyo7k+zQK5S1+qcZP5rXUOb1Se5rSgE15ymtVOS+6xfMl26BxDl9cntJdnOhzoAHHUaPxU5XSoq5Pmez1U1vfa9nO+fRloAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB//aAAwDAQACAAMAAAAh872478888888888888888888885N3xya835z/wDffPfOf/8A/wD/AP8AXzxfo5r77xOkl+iin3T1mmxPu13zwrDizorX206bt7c2+i6zoruTTzxilzn75yfuojVkqBX236o7zzTzz57j8S7w77wxy62/493y8y357zzw6T0Xzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz/2gAMAwEAAgADAAAAEPOffMPPPPPPPPPPPPPPPPPPPPPPJBhnt/Pe8ee+/PPP/utfvud/PPX9yn+/AqXJeLe1dqzStZ2wn/PGqUnKK/2uq4bgu1P/AA+R8lPlbzyfEp7f3y7w4nG0XRK7y1Jogv7zxuU3lCPy32xyz874673wzw5/zzzw/wDX288888888888888888888888888888888888888888888888/8QANBEAAQMCAwYEBQIHAAAAAAAAAQACAwQRBSExEBITQXGBMjNRUhQVYZGhIsEgI0BCULHR/9oACAECAQE/AExjnndaLlMwyQ+I2TsLd/a5S08kR/WP6aKN0rwxqYyKljzy+qficY8Ium4o3m1fHU8g3XfkKojYx38s3B2bjtbIAk2CLHDUIscOSAJ0RaRqNnCk9p+2wNJ0C4b/AEXDf6INcdAuG/0XDf6INcdAiCMjtoQ2KJ0zkKaSpPElNhyC+Cp2jMflPoILXvZNoGyC8b79k/DpWi4sdjvK7fsqDzx3WJeBvVVPku6LDfOPRYpo3uoI+JIG+uysj3JiO6wvV3ZTVTISA9OxGLdNtVhhyceimq44nbrlJiMZYQ3VYZ4HdViHnnbSsD42A6DPuuSlO9M2PkM/+LEJi5/DGgVKWMhaLoEHROFiU0XZY+iio44n7zdViXgb1VR5Luiw3zj0WKaN7rDY7uL/AETqi1QI/osTjya/ssL8TuynpmTG7lNQxMjc4XyCwvR3ZTUscrt5yqKKKOIvbe4WGeB3VYh5524c4GG3odkX6pnv9MlI4ySEjmV8DP7f9KJgp4M+Wew+V2/ZUL3GcAlYj4G9VM0ujLRzCoqWSKTeeMrLFPC3uqOPhwi/PNNilmk47PVVMfEiLVheruyxJzg8WPJF7jkSsL0d2VXTzSPuw5dUaKoIzP5WGeB3VYh5520dRwZM9Ci4Ab3JB3DpS86nP7qjZvzN2YhUC3Cb32HEXFu7uqCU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" style="height:35px; width:auto; display:block;" alt="HUAFEI Logo">
+        </div>
+        <div class="title-main">
+            <h1>FORM INSPEKSI MOBILE CRANE</h1>
+            <span>移动式起重机检查表</span>
+        </div>
+        <div class="sub-dept">
+            <div>Dept: HSE</div>
+            <div>No: HSE-HFNC-INS-001/2026</div>
+            <div>Rev: R-0</div>
+        </div>
+        <div class="info-display-grid">
+            <div class="info-item">
+                <span>📅 Tanggal:</span> 
+                <span id="dispDate">—</span>
+            </div>
+            <div class="info-item">
+                <span>📍 Lokasi:</span> 
+                <span id="dispLoc">—</span>
+            </div>
+            <div class="info-item">
+                <span>🔧 Jenis/No Unit:</span> 
+                <span id="dispUnit">—</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="form-body">
+        <div class="input-area">
+            <div>
+                <label>📅 Pilih Tanggal:</label>
+                <input type="date" id="inputTanggal" onchange="syncInfoAndSummary()">
+            </div>
+            <div>
+                <label>📍 Input Lokasi:</label>
+                <input type="text" id="inputLokasi" oninput="syncInfoAndSummary()" placeholder="Contoh: Area Gudang / Workshop">
+            </div>
+            <div>
+                <label>🔧 Jenis / No Unit:</label>
+                <input type="text" id="inputUnit" oninput="syncInfoAndSummary()" placeholder="Contoh: Mobile Crane / SN: MC12345">
+            </div>
+        </div>
+
+        <table class="inspection-table">
+            <thead>
+                <tr>
+                    <th rowspan="2">No</th>
+                    <th rowspan="2">Kriteria Inspeksi / 检查标准</th>
+                    <th colspan="3">Hasil / 结论</th>
+                    <th rowspan="2" class="catatan-inline">Catatan</th>
+                </tr>
+                <tr>
+                    <th>Baik</th>
+                    <th>Rusak</th>
+                    <th>N/A</th>
+                </tr>
+            </thead>
+            <tbody id="tableBody">
+                <!-- Data diisi via JS -->
+            </tbody>
+        </table>
+
+        <div class="inspection-summary" id="inspectionSummary">
+            <div class="summary-item summary-baik">
+                <span class="summary-label">✅ Hasil Baik:</span>
+                <span class="summary-value" id="summaryBaik">0</span>
+            </div>
+            <div class="summary-item summary-rusak">
+                <span class="summary-label">❌ Hasil Rusak:</span>
+                <span class="summary-value" id="summaryRusak">0</span>
+            </div>
+            <div class="summary-item summary-na">
+                <span class="summary-label">⚠️ Hasil N/A:</span>
+                <span class="summary-value" id="summaryNa">0</span>
+            </div>
+            <div class="summary-item">
+                <span class="summary-label">📋 Total Item:</span>
+                <span class="summary-value" id="summaryTotal">0</span>
+            </div>
+        </div>
+
+        <!-- ===== KOLOM CATATAN TEMUAN BESAR ===== -->
+        <div class="temuan-area">
+            <div class="temuan-header">
+                📝 Catatan Temuan / 检查发现记录
+            </div>
+            <div class="temuan-body">
+                <table class="temuan-table">
+                    <thead>
+                        <tr>
+                            <th style="width:5%;">No</th>
+                            <th style="width:30%;">Item Inspeksi / 检查项目</th>
+                            <th style="width:45%;">Uraian Temuan / 发现描述</th>
+                            <th style="width:20%;">Tindakan Perbaikan / 整改措施</th>
+                        </tr>
+                    </thead>
+                    <tbody id="temuanBody">
+                        <!-- Diisi via JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="signature-area">
+            <div class="sign-item">
+                <div class="label">Inspektor</div>
+                <input type="text" class="sign-input" placeholder="Nama Lengkap">
+            </div>
+            <div class="sign-item">
+                <div class="label">HSE Supervisor</div>
+                <input type="text" class="sign-input" placeholder="Nama Lengkap">
+            </div>
+            <div class="sign-item">
+                <div class="label">Tanggal Review</div>
+                <input type="text" class="sign-input" placeholder="dd/mm/yyyy">
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="form-actions">
+    <button class="btn btn-reset" onclick="resetForm()">⟳ Reset Form</button>
+    <button class="btn btn-print" id="btnPrint">🖨️ Cetak Halaman</button>
+    <button class="btn btn-pdf" id="btnSavePdf">📄 Simpan PDF (A4)</button>
+</div>
+
+<script>
+    // ========== DAFTAR KRITERIA INSPEKSI MOBILE CRANE ==========
+    const kriteria = [
+        "Body kendaraan dalam kondisi baik dan tidak rusak / 车身结构完好，无损坏",
+        "Ban bebas dari kerusakan seperti sobek, retak, aus, dll. / 轮胎无割裂、裂纹、磨损等损坏",
+        "Lampu depan, belakang dan lampu sein berfungsi / 前灯、尾灯及转向灯正常",
+        "Spion samping dalam kondisi baik / 后视镜状况良好",
+        "Wire rope crane bebas dari kerusakan / 钢丝绳无损坏",
+        "Safe Work Load (SWL) ditandai dan terlihat jelas / 安全工作载荷（SWL）标识清晰可见",
+        "Hoist limit switch tersedia dan berfungsi / 起升限位开关齐全且正常",
+        "Waterpass (spirit level) terpasang dan berfungsi baik / 水平仪安装正确并正常工作",
+        "Safety latch tersedia dan berfungsi / 安全锁扣齐全且正常",
+        "Outrigger dengan spreader mat dalam kondisi baik dan berfungsi / 支腿及垫板完好且运行正常",
+        "Boom dalam kondisi baik tanpa retak atau kerusakan, bekerja lancar (periksa dengan memanjangkan penuh) / 吊臂状况良好，无裂纹或损坏，伸缩顺畅（完全伸出检查）",
+        "Tidak ada kebocoran oli pada sistem hidrolik / 液压系统无漏油",
+        "Indikator beban aman berfungsi / 载荷指示器正常",
+        "Klakson maju, mundur dan swing berfungsi / 前进、倒车及回转喇叭正常",
+        "Kaca depan (windscreen) dalam kondisi baik / 前挡风玻璃状况良好",
+        "Kotak P3K tersedia di kabin operator dan masih berlaku / 操作室内急救箱齐全且在有效期内",
+        "APAR tersedia dalam kondisi baik dan tekanan normal / 灭火器完好且压力正常",
+        "Operator memiliki KIMPER sesuai jenis unit / 操作员持有与设备类型相符的KIMPER证件",
+        "Kabin operator dan kursi pengemudi dalam kondisi baik / 操作室及驾驶座椅状况良好",
+        "Area kerja dipasang rambu dan pembatas / 作业区域设有警示标志及隔离措施",
+        "Signalman tersedia dengan rompi dan komunikasi berfungsi / 信号工到位，穿反光背心且通讯正常"
+    ];
+
+    const tbody = document.getElementById('tableBody');
+    const temuanBody = document.getElementById('temuanBody');
+    
+    // Buat baris tabel inspeksi
+    kriteria.forEach((text, i) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+            <td align="center" style="vertical-align: middle;">${i+1}</td>
+            <td class="criteria-cell">${text}</td>
+            <td class="radio-cell"><input type="radio" name="r${i}" value="baik" checked></td>
+            <td class="radio-cell"><input type="radio" name="r${i}" value="rusak"></td>
+            <td class="radio-cell"><input type="radio" name="r${i}" value="na"></td>
+            <td class="catatan-inline"><input type="text" class="catatan-input" style="width:100%; border:none; font-size:0.62rem; border-bottom:1px dotted #ccc;" placeholder="Catatan ..."></td>
+        `;
+        tbody.appendChild(tr);
+        
+        const radios = document.querySelectorAll(`input[name="r${i}"]`);
+        radios.forEach(radio => {
+            radio.addEventListener('change', () => {
+                updateSummary();
+            });
+        });
+    });
+
+    // Buat baris tabel temuan (5 baris kosong default)
+    const TEMUAN_ROWS = 5;
+    for (let i = 0; i < TEMUAN_ROWS; i++) {
+        const tr = document.createElement('tr');
+        tr.className = 'temuan-empty-rows';
+        tr.innerHTML = `
+            <td align="center" style="vertical-align:middle; font-size:0.7rem;">${i+1}</td>
+            <td><input type="text" class="temuan-input" placeholder="Nama item ..."></td>
+            <td><input type="text" class="temuan-input" placeholder="Uraian temuan ..."></td>
+            <td><input type="text" class="temuan-input" placeholder="Tindakan perbaikan ..."></td>
+        `;
+        temuanBody.appendChild(tr);
+    }
+
+    // ========== FUNGSI UPDATE SUMMARY ==========
+    function updateSummary() {
+        let countBaik = 0;
+        let countRusak = 0;
+        let countNa = 0;
+        
+        for (let i = 0; i < kriteria.length; i++) {
+            const radios = document.getElementsByName(`r${i}`);
+            let selectedValue = null;
+            for (let r of radios) {
+                if (r.checked) {
+                    selectedValue = r.value;
+                    break;
+                }
+            }
+            if (selectedValue === 'baik') countBaik++;
+            else if (selectedValue === 'rusak') countRusak++;
+            else if (selectedValue === 'na') countNa++;
+        }
+        
+        document.getElementById('summaryBaik').innerText = countBaik;
+        document.getElementById('summaryRusak').innerText = countRusak;
+        document.getElementById('summaryNa').innerText = countNa;
+        document.getElementById('summaryTotal').innerText = kriteria.length;
+    }
+    
+    // ========== SINKRONISASI DATA HEADER ==========
+    function syncInfoAndSummary() {
+        const tanggalValue = document.getElementById('inputTanggal').value;
+        const lokasiValue = document.getElementById('inputLokasi').value;
+        const unitValue = document.getElementById('inputUnit').value;
+        
+        let formattedDate = "—";
+        if (tanggalValue) {
+            const dateParts = tanggalValue.split('-');
+            if (dateParts.length === 3) {
+                formattedDate = `${dateParts[2]}/${dateParts[1]}/${dateParts[0]}`;
+            } else {
+                formattedDate = tanggalValue;
+            }
+        }
+        
+        document.getElementById('dispDate').innerText = formattedDate || "—";
+        document.getElementById('dispLoc').innerText = lokasiValue.trim() === "" ? "—" : lokasiValue;
+        document.getElementById('dispUnit').innerText = unitValue.trim() === "" ? "—" : unitValue;
+        
+        updateSummary();
+    }
+    
+    function setDefaultDate() {
+        const today = new Date();
+        const yyyy = today.getFullYear();
+        const mm = String(today.getMonth() + 1).padStart(2, '0');
+        const dd = String(today.getDate()).padStart(2, '0');
+        const todayStr = `${yyyy}-${mm}-${dd}`;
+        const dateInput = document.getElementById('inputTanggal');
+        if (dateInput) {
+            dateInput.value = todayStr;
+            syncInfoAndSummary();
+        }
+    }
+    
+    // ========== RESET FORM ==========
+    function resetForm() {
+        const tanggalInput = document.getElementById('inputTanggal');
+        const lokasiInput = document.getElementById('inputLokasi');
+        const unitInput = document.getElementById('inputUnit');
+        
+        const today = new Date();
+        const yyyy = today.getFullYear();
+        const mm = String(today.getMonth() + 1).padStart(2, '0');
+        const dd = String(today.getDate()).padStart(2, '0');
+        if (tanggalInput) tanggalInput.value = `${yyyy}-${mm}-${dd}`;
+        if (lokasiInput) lokasiInput.value = '';
+        if (unitInput) unitInput.value = '';
+        
+        for (let i = 0; i < kriteria.length; i++) {
+            const radios = document.getElementsByName(`r${i}`);
+            for (let r of radios) {
+                r.checked = (r.value === 'baik');
+            }
+        }
+        
+        document.querySelectorAll('.catatan-input').forEach(cat => cat.value = '');
+        document.querySelectorAll('.temuan-input').forEach(t => t.value = '');
+        document.querySelectorAll('.sign-input').forEach(sign => sign.value = '');
+        
+        syncInfoAndSummary();
+    }
+    
+    // ========== PREPARE BEFORE EXPORT ==========
+    function prepareDocumentForExport() {
+        const container = document.getElementById('inspectionFormContainer');
+        
+        container.querySelectorAll('input[type="text"], input[type="date"]').forEach(input => {
+            input.setAttribute('value', input.value);
+        });
+        
+        container.querySelectorAll('input[type="radio"]').forEach(radio => {
+            if (radio.checked) {
+                radio.setAttribute('checked', 'checked');
+            } else {
+                radio.removeAttribute('checked');
+            }
+        });
+        
+        // Update header display
+        const tanggalInput = document.getElementById('inputTanggal');
+        const lokasiInput = document.getElementById('inputLokasi');
+        const unitInput = document.getElementById('inputUnit');
+        
+        let finalDate = "—";
+        if (tanggalInput && tanggalInput.value) {
+            const rawDate = tanggalInput.value;
+            if (rawDate.includes('-')) {
+                const parts = rawDate.split('-');
+                finalDate = `${parts[2]}/${parts[1]}/${parts[0]}`;
+            } else {
+                finalDate = rawDate;
+            }
+        }
+        document.getElementById('dispDate').innerText = finalDate;
+        document.getElementById('dispLoc').innerText = lokasiInput.value.trim() === "" ? "—" : lokasiInput.value;
+        document.getElementById('dispUnit').innerText = unitInput.value.trim() === "" ? "—" : unitInput.value;
+        
+        updateSummary();
+    }
+    
+    // ========== CETAK ==========
+    document.getElementById('btnPrint').addEventListener('click', function() {
+        prepareDocumentForExport();
+        window.print();
+    });
+    
+    // ========== SIMPAN PDF ==========
+    document.getElementById('btnSavePdf').addEventListener('click', function() {
+        const element = document.getElementById('inspectionFormContainer');
+        const overlay = document.getElementById('loadingOverlay');
+        overlay.style.display = 'flex';
+        
+        prepareDocumentForExport();
+        
+        const opt = {
+            margin: [0.3, 0.3, 0.3, 0.3],
+            filename: 'Inspeksi_Mobile_Crane_HSE.pdf',
+            image: { type: 'jpeg', quality: 0.98 },
+            html2canvas: { 
+                scale: 2.2, 
+                useCORS: true,
+                letterRendering: true,
+                width: 800,
+                windowWidth: 800
+            },
+            jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' }
+        };
+        
+        html2pdf().set(opt).from(element).save()
+            .then(() => {
+                overlay.style.display = 'none';
+            })
+            .catch(err => {
+                console.error("PDF Error:", err);
+                overlay.style.display = 'none';
+                alert("Terjadi kesalahan saat generate PDF. Silakan coba lagi.");
+            });
+    });
+    
+    // ========== INISIALISASI ==========
+    setDefaultDate();
+    
+    document.getElementById('inputTanggal').addEventListener('change', syncInfoAndSummary);
+    document.getElementById('inputLokasi').addEventListener('input', syncInfoAndSummary);
+    document.getElementById('inputUnit').addEventListener('input', syncInfoAndSummary);
+    
+    window.addEventListener('DOMContentLoaded', () => {
+        for (let i = 0; i < kriteria.length; i++) {
+            const radios = document.getElementsByName(`r${i}`);
+            let isAnyChecked = false;
+            for (let r of radios) {
+                if (r.checked) { isAnyChecked = true; break; }
+            }
+            if (!isAnyChecked && radios.length > 0) {
+                for (let r of radios) {
+                    if (r.value === 'baik') { r.checked = true; break; }
+                }
+            }
+        }
+        updateSummary();
+        syncInfoAndSummary();
+    });
+</script>
+</body>
+</html>
